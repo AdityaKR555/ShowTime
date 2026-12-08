@@ -1,5 +1,0 @@
-adityaforwork101_db_user
-
-nzakCGyNmswlSSDt
-
-mongodb+srv://adityaforwork101_db_user:nzakCGyNmswlSSDt@assignmentshowtime.asppgpl.mongodb.net/
