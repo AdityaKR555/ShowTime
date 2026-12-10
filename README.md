@@ -8,6 +8,8 @@ Built for the Addon Shareware Pvt Ltd hiring assignment.
 
 - Visit: <https://frontend-gules-theta-19.vercel.app/>
 
+- See Demo Event: <https://frontend-gules-theta-19.vercel.app/event/king>
+
 **Test organization login** (use this one only):
 - Email: <showtime@org.com>
 - Password: <demo@showtime>
