@@ -4,6 +4,22 @@ Organizations sign up, create events, build a public landing page and a custom r
 
 Built for the Addon Shareware Pvt Ltd hiring assignment.
 
+## Live demo
+
+- Visit: <https://frontend-gules-theta-19.vercel.app/>
+
+**Test organization login** (use this one only):
+- Email: <showtime@org.com>
+- Password: <demo@showtime>
+
+**Admin login** (`/admin/login`):
+- Email: <admin@showtime.admin>
+- Password: <tdtyjs@3479>
+
+Note: new sign-ups on the live site cannot receive the OTP email, because
+the email service has no verified domain. To try sign-up, run the project
+locally with your own SMTP or Resend settings (see Setup).
+
 ## Tech stack and why
 
 | Part | Choice | Why |
