@@ -159,27 +159,29 @@ const createRegistration = async (req, res) => {
       answers,
       formSnapshot: event.registrationFields.map((field) => field.toObject()),
     });
-    let emailSent = false;
-    try {
-      emailSent = await sendEmail({
-        to: registration.attendeeEmail,
-        subject: `Registration confirmed: ${event.name}`,
-        html: `<h2>You're registered!</h2><p>Your registration for <strong>${escapeHtml(event.name)}</strong> is confirmed.</p><p>Registration ID: <strong>${registrationCode}</strong></p><p>Ticket: ${escapeHtml(ticket.name)}</p><p>Please keep this QR code for event check-in:</p><img alt="Registration QR code" src="${qrCode}" /><p>${event.date.toDateString()} · ${escapeHtml(event.startTime)}</p>`,
-      });
-    } catch (emailError) {
+    // Emails must never make the attendee wait: the registration is already saved.
+    // We wait at most 5 seconds for the confirmation email, then answer anyway
+    // (the email keeps sending in the background).
+    const confirmation = sendEmail({
+      to: registration.attendeeEmail,
+      subject: `Registration confirmed: ${event.name}`,
+      html: `<h2>You're registered!</h2><p>Your registration for <strong>${escapeHtml(event.name)}</strong> is confirmed.</p><p>Registration ID: <strong>${registrationCode}</strong></p><p>Ticket: ${escapeHtml(ticket.name)}</p><p>Please keep this QR code for event check-in:</p><img alt="Registration QR code" src="${qrCode}" /><p>${event.date.toDateString()} · ${escapeHtml(event.startTime)}</p>`,
+    }).catch((emailError) => {
       console.error("Confirmation email failed:", emailError.message);
-    }
+      return false;
+    });
+    const emailSent = await Promise.race([
+      confirmation,
+      new Promise((resolve) => setTimeout(() => resolve(false), 5000)),
+    ]);
 
+    // Organizer notification is fire-and-forget.
     if (event.contactEmail) {
-      try {
-        await sendEmail({
-          to: event.contactEmail,
-          subject: `New registration: ${event.name}`,
-          html: `<p>A new participant registered for <strong>${escapeHtml(event.name)}</strong>.</p><p>Name: ${escapeHtml(registration.attendeeName)}</p><p>Email: ${escapeHtml(registration.attendeeEmail)}</p><p>Ticket: ${escapeHtml(ticket.name)}</p><p>Registration ID: ${registrationCode}</p>`,
-        });
-      } catch (emailError) {
-        console.error("Organizer notification failed:", emailError.message);
-      }
+      sendEmail({
+        to: event.contactEmail,
+        subject: `New registration: ${event.name}`,
+        html: `<p>A new participant registered for <strong>${escapeHtml(event.name)}</strong>.</p><p>Name: ${escapeHtml(registration.attendeeName)}</p><p>Email: ${escapeHtml(registration.attendeeEmail)}</p><p>Ticket: ${escapeHtml(ticket.name)}</p><p>Registration ID: ${registrationCode}</p>`,
+      }).catch((emailError) => console.error("Organizer notification failed:", emailError.message));
     }
 
     return res.status(201).json({
