@@ -22,6 +22,10 @@ Note: new sign-ups on the live site cannot receive the OTP email, because
 the email service has no verified domain. To try sign-up, run the project
 locally with your own SMTP or Resend settings (see Setup).
 
+
+** Youtube Link: 
+- <https://youtu.be/zk3B_pZy4AI>
+
 ## Tech stack and why
 
 | Part | Choice | Why |
